@@ -122,3 +122,27 @@ The video is saved next to the folder as `<folder name> - 4K.mp4`. Each item is 
 | `--quality N` | 20 | Lower = better quality and bigger file. 18 is near-lossless. |
 
 Disk space: 4K video at the default quality is about 2–4 GB per 10 minutes. You need roughly double that free while it runs, for the parts.
+
+## YouTube title, description and tags (`youtube_info.py`)
+
+Reads the GPS locations of every photo and video in a folder (subfolders included) and writes a YouTube title, description and tags that name the places visited. The photos and videos are only read.
+
+```powershell
+python youtube_info.py "C:\Temp\Trip"
+python youtube_info.py "C:\Temp\Trip" --trip-name "Cairns Family Holiday"
+```
+
+The result is printed and saved next to the folder as `<folder name> - YouTube.txt`, ready to paste into YouTube Studio:
+
+- **Title** (max 100 characters): the main town, then the top attractions, then the month. For example: `Cairns in 4K – Hartley's Crocodile Adventures, Kuranda & Fitzroy Island | December 2026`.
+- **Description**: the trip dates, every place in the order visited with its dates, and hashtags.
+- **Tags**: attractions and places first, then general travel tags, within YouTube's 500-character limit.
+
+Place names come from the same OpenStreetMap lookups as `organise_media.py`, so they match its folder names, and the same cache is used. Places with at least `--min-files` photos are also checked against OpenStreetMap's Overpass service for a named attraction there (a zoo, waterfall, gorge, national park ...). If one is found, its name is used instead of the suburb's. Those servers are busy at times: if they don't answer, the suburb name is used, and running the script again later fills in the rest. Answers are cached.
+
+| Option | Default | What it does |
+|---|---|---|
+| `--trip-name "..."` | main town | Used at the start of the title and in the description. |
+| `--offline` | off | Use cached names only: no internet lookups. |
+| `--infer-minutes N` | 30 | A file without GPS takes the place of a file taken within N minutes on the same day. |
+| `--radius-km`, `--min-files` | 2, 3 | As in `organise_media.py`. |
